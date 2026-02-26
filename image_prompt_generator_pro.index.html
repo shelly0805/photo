@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高质量图片生成器 Pro - AI Prompt Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --accent: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --shadow-glow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow-y: auto;
+            }
+        }
+
+        /* Header */
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-glass);
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--primary);
+        }
+
+        /* Main Input Area (Left) */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .input-group {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .input-group:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .input-label {
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 12px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Sidebar (Right) */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Preview Box */
+        .preview-box {
+            background: #000;
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 10px;
+        }
+
+        .preview-content {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .preview-content span.keyword { color: var(--accent); }
+        .preview-content span.param { color: var(--warning); }
+
+        /* Templates Grid */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .template-btn {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .template-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--primary);
+            color: var(--text-main);
+        }
+
+        /* Suggestions */
+        .suggestions-panel {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .suggestion-item {
+            display: flex;
+            gap: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #fbbf24;
+            align-items: flex-start;
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* History Panel */
+        .history-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-preview {
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 4px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-card);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* SVG Flowchart Container */
+        .flow-visual {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        /* Utility */
+        .hidden { display: none; }
+        .badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/>
+                </svg>
+                AI Prompt Studio <span class="badge">PRO</span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span id="total-word-count" style="font-size: 0.85rem; color: var(--text-muted);">0 字</span>
+                <button class="btn-secondary" style="padding: 8px;" onclick="toggleTheme()" title="切换主题">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Left Panel: Inputs -->
+        <section class="main-panel">
+            
+            <!-- SVG Flow Visualization -->
+            <div class="flow-visual">
+                <svg width="100%" height="60" viewBox="0 0 800 60" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#94a3b8" />
+                        </marker>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <g transform="translate(50, 30)">
+                        <circle cx="0" cy="0" r="5" fill="#8b5cf6"/>
+                        <text x="0" y="25" text-anchor="middle" fill="#fff" font-size="12">主体</text>
+                        <line x1="10" y1="0" x2="130" y2="0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+                    </g>
+                    
+                    <g transform="translate(200, 30)">
+                        <circle cx="0" cy="0" r="5" fill="#8b5cf6"/>
+                        <text x="0" y="25" text-anchor="middle" fill="#fff" font-size="12">场景</text>
+                        <line x1="10" y1="0" x2="130" y2="0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+                    </g>
+
+                    <g transform="translate(350, 30)">
+                        <circle cx="0" cy="0" r="5" fill="#8b5cf6"/>
+                        <text x="0" y="25" text-anchor="middle" fill="#fff" font-size="12">风格</text>
+                        <line x1="10" y1="0" x2="130" y2="0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+                    </g>
+
+                    <g transform="translate(500, 30)">
+                        <circle cx="0" cy="0" r="5" fill="#8b5cf6"/>
+                        <text x="0" y="25" text-anchor="middle" fill="#fff" font-size="12">视觉</text>
+                        <line x1="10" y1="0" x2="130" y2="0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+                    </g>
+
+                    <g transform="translate(650, 30)">
+                        <circle cx="0" cy="0" r="5" fill="#06b6d4"/>
+                        <text x="0" y="25" text-anchor="middle" fill="#fff" font-size="12">参数</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- 1. Subject -->
+            <div class="input-group">
+                <div class="input-header">
+                    <span class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        1. 主体 (Subject)
+                    </span>
+                    <span class="input-desc">核心内容：是谁？在做什么？</span>
+                </div>
+                <textarea id="input-subject" placeholder="例如：一位穿着白色长裙的芭蕾舞者正在旋转跳跃..." oninput="updateState()"></textarea>
+                <div class="char-count" id="count-subject">0</div>
+            </div>
+
+            <!-- 2. Scene -->
+            <div class="input-group">
+                <div class="input-header">
+                    <span class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M8 21v-9a4 4 0 0 0-4 4M16 21v-9a4 4 0 0 0 4 4"></path></svg>
+                        2. 场景 (Scene)
+                    </span>
+                    <span class="input-desc">环境、氛围、天气</span>
+                </div>
+                <textarea id="input-scene" placeholder="例如：在金色夕阳笼罩的剧院舞台上，周围飘散着柔和的烟雾..." oninput="updateState()"></textarea>
+                <div class="char-count" id="count-scene">0</div>
+            </div>
+
+            <!-- 3. Style -->
+            <div class="input-group">
+                <div class="input-header">
+                    <span class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                        3. 技术/风格 (Style)
+                    </span>
+                    <span class="input-desc">艺术风格、参考艺术家</span>
+                </div>
+                <textarea id="input-style" placeholder="例如：印象派油画风格，参考德加的舞者作品..." oninput="updateState()"></textarea>
+                <div class="char-count" id="count-style">0</div>
+            </div>
+
+            <!-- 4. Visual -->
+            <div class="input-group">
+                <div class="input-header">
+                    <span class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        4. 视觉 (Visual)
+                    </span>
+                    <span class="input-desc">构图、光线、景深</span>
+                </div>
+                <textarea id="input-visual" placeholder="例如：中景构图，柔和的侧光，浅景深突出主体..." oninput="updateState()"></textarea>
+                <div class="char-count" id="count-visual">0</div>
+            </div>
+
+            <!-- 5. Parameters -->
+            <div class="input-group">
+                <div class="input-header">
+                    <span class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                        5. 参数 (Parameters)
+                    </span>
+                    <span class="input-desc">质量、分辨率、渲染效果</span>
+                </div>
+                <textarea id="input-params" placeholder="例如：8K超高清，电影级色彩，细腻纹理，masterpiece..." oninput="updateState()"></textarea>
+                <div class="char-count" id="count-params">0</div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Tools & Preview -->
+        <aside class="sidebar">
+            
+            <!-- Templates -->
+            <div style="margin-bottom: 10px;">
+                <h3 style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-muted);">快速模板库</h3>
+                <div class="templates-grid" id="template-container">
+                    <!-- Templates injected by JS -->
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-box">
+                <div class="preview-header">
+                    <span style="font-weight: 600; color: var(--success);">输出预览</span>
+                    <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="copyToClipboard()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        复制
+                    </button>
+                </div>
+                <div class="preview-content" id="final-preview">等待输入...</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="generateAndSave()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    生成提示词
+                </button>
+                <button class="btn btn-secondary" onclick="exportTXT()" title="导出TXT">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+                <button class="btn btn-secondary" onclick="exportJSON()" title="导出JSON">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </button>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="suggestions-panel" id="suggestions-box">
+                <h4 style="margin-bottom: 10px; color: var(--warning);">优化建议</h4>
+                <div id="suggestion-list">
+                    <div class="suggestion-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        请输入内容以获取智能建议
+                    </div>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="history-panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h4 style="color: var(--text-muted);">历史记录</h4>
+                    <button onclick="clearHistory()" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">清空</button>
+                </div>
+                <div id="history-list">
+                    <!-- History items -->
+                </div>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toast-msg">操作成功</span>
+    </div>
+
+    <script>
+        // Data & State
+        const templates = [
+            { title: "人像摄影", data: { subject: "一位年轻女性，五官精致，自然妆容", scene: "城市街道，黄昏时分，霓虹灯光", style: "电影质感，35mm胶片风格", visual: "特写，伦勃朗光，浅景深f/1.4", params: "8K，RAW格式，超高清细节" } },
+            { title: "风景大片", data: { subject: "雄伟的雪山群峰，云海翻涌", scene: "清晨日出，金色阳光洒落", style: "国家地理风格，风光摄影大师作品", visual: "广角构图，HDR效果，前景岩石", params: "16K全景，超广角，极致清晰" } },
+            { title: "动漫角色", data: { subject: "一位银发精灵少女，手持魔法杖", scene: "神秘的魔法森林，萤火虫环绕", style: "日系插画，细腻赛璐璐风格", visual: "全身构图，柔和光晕，梦幻氛围", params: "高清插画，精细线稿，鲜艳配色" } },
+            { title: "产品渲染", data: { subject: "一款未来感智能手表，金属质感表壳", scene: "纯净的渐变背景，微微反光", style: "苹果产品宣传风格，极简主义", visual: "45度角，studio lighting，悬浮效果", params: "8K产品渲染，3D建模质感" } },
+            { title: "建筑设计", data: { subject: "一座现代主义玻璃幕墙大厦", scene: "城市CBD核心区，蓝天白云", style: "建筑摄影，ArchDaily风格", visual: "仰视角度，对称构图，广角镜头", params: "建筑可视化，4K渲染" } },
+            { title: "美食摄影", data: { subject: "一份精致的法式甜点马卡龙塔", scene: "大理石桌面，自然光窗边", style: "美食杂志风格，莫兰迪色系", visual: "俯视45度，浅景深，道具点缀", params: "高清美食摄影，诱人色彩" } },
+            { title: "科幻概念", data: { subject: "一艘巨型星际飞船正在穿越虫洞", scene: "深邃宇宙，绚丽星云背景", style: "赛博朋克，概念艺术风格", visual: "史诗级广角，光线扭曲效果", params: "8K科幻渲染，电影级特效" } },
+            { title: "水墨国风", data: { subject: "一位身着汉服的女子持伞漫步", scene: "烟雨江南，古桥流水人家", style: "中国传统水墨画风格", visual: "留白构图，意境深远", params: "高清国画质感，古典韵味" } }
+        ];
+
+        const fields = ['subject', 'scene', 'style', 'visual', 'params'];
+        let historyData = JSON.parse(localStorage.getItem('promptHistory')) || [];
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTemplates();
+            renderHistory();
+            updateState();
+            
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') generateAndSave();
+            });
+        });
+
+        // Core Functions
+        function updateState() {
+            let fullPrompt = [];
+            let totalCount = 0;
+
+            fields.forEach(field => {
+                const el = document.getElementById(`input-${field}`);
+                const val = el.value.trim();
+                const countEl = document.getElementById(`count-${field}`);
+                
+                // Update char count
+                countEl.textContent = val.length;
+                totalCount += val.length;
+
+                if (val) fullPrompt.push(val);
+            });
+
+            // Update Total Count
+            const totalEl = document.getElementById('total-word-count');
+            totalEl.textContent = `${totalCount} 字`;
+            totalEl.style.color = (totalCount > 0 && totalCount < 100) ? 'var(--warning)' : 'var(--text-muted)';
+
+            // Update Preview
+            const previewEl = document.getElementById('final-preview');
+            if (fullPrompt.length === 0) {
+                previewEl.textContent = "等待输入...";
+                previewEl.style.color = "var(--text-muted)";
+            } else {
+                previewEl.textContent = fullPrompt.join(', ');
+                previewEl.style.color = "#e2e8f0";
+            }
+
+            // Run Suggestions
+            analyzePrompt(fullPrompt.join(', '));
+        }
+
+        function analyzePrompt(text) {
+            const list = document.getElementById('suggestion-list');
+            list.innerHTML = '';
+            let suggestions = [];
+
+            if (!text) {
+                suggestions.push("请输入内容以获取智能建议");
+            } else {
+                if (!document.getElementById('input-style').value) suggestions.push("缺少风格描述 (Style)，建议添加如 'Cyberpunk', 'Oil Painting'");
+                if (!document.getElementById('input-visual').value) suggestions.push("缺少视觉参数 (Visual)，建议添加构图或光线描述");
+                if (!text.toLowerCase().includes('8k') && !text.toLowerCase().includes('masterpiece')) suggestions.push("建议添加 '8K', 'Masterpiece' 等高质量关键词");
+                if (text.length < 50) suggestions.push("提示词过短，建议丰富细节描述");
+            }
+
+            if (suggestions.length === 0) {
+                list.innerHTML = `<div class="suggestion-item" style="color:var(--success)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    提示词结构完整，质量优秀！
+                </div>`;
+            } else {
+                suggestions.forEach(s => {
+                    list.innerHTML += `<div class="suggestion-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        ${s}
+                    </div>`;
+                });
+            }
+        }
+
+        function applyTemplate(index) {
+            const t = templates[index];
+            fields.forEach(f => {
+                document.getElementById(`input-${f}`).value = t.data[f];
+            });
+            updateState();
+            showToast(`已应用模板：${t.title}`);
+        }
+
+        function renderTemplates() {
+            const container = document.getElementById('template-container');
+            container.innerHTML = templates.map((t, i) => 
+                `<button class="template-btn" onclick="applyTemplate(${i})">${t.title}</button>`
+            ).join('');
+        }
+
+        // Actions
+        function generateAndSave() {
+            const text = document.getElementById('final-preview').textContent;
+            if (text === "等待输入...") return showToast("请先输入内容", true);
+
+            // Save to History
+            const record = {
+                time: new Date().toLocaleString(),
+                full: text,
+                data: {}
+            };
+            fields.forEach(f => record.data[f] = document.getElementById(`input-${f}`).value);
+
+            historyData.unshift(record);
+            if (historyData.length > 20) historyData.pop();
+            localStorage.setItem('promptHistory', JSON.stringify(historyData));
+            
+            renderHistory();
+            showToast("生成成功并保存到历史");
+            
+            // Visual feedback
+            const btn = document.querySelector('.btn-primary');
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 150);
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('final-preview').textContent;
+            if (text === "等待输入...") return;
+            navigator.clipboard.writeText(text).then(() => showToast("已复制到剪贴板"));
+        }
+
+        function exportTXT() {
+            const text = document.getElementById('final-preview').textContent;
+            if (text === "等待输入...") return;
+            const blob = new Blob([text], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `prompt_${Date.now()}.txt`;
+            a.click();
+        }
+
+        function exportJSON() {
+            const data = {};
+            fields.forEach(f => data[f] = document.getElementById(`input-${f}`).value);
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `prompt_${Date.now()}.json`;
+            a.click();
+        }
+
+        // History Management
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (historyData.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">暂无历史记录</div>';
+                return;
+            }
+            
+            list.innerHTML = historyData.map((item, index) => `
+                <div class="history-item" onclick="loadHistory(${index})">
+                    <div class="history-meta">
+                        <span>${item.time}</span>
+                        <span onclick="event.stopPropagation(); deleteHistory(${index})" style="color:var(--danger); cursor:pointer;">×</span>
+                    </div>
+                    <div class="history-preview">${item.full}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistory(index) {
+            const item = historyData[index];
+            fields.forEach(f => {
+                document.getElementById(`input-${f}`).value = item.data[f] || '';
+            });
+            updateState();
+            showToast("已恢复历史记录");
+        }
+
+        function deleteHistory(index) {
+            historyData.splice(index, 1);
+            localStorage.setItem('promptHistory', JSON.stringify(historyData));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if(confirm("确定清空所有历史记录吗？")) {
+                historyData = [];
+                localStorage.removeItem('promptHistory');
+                renderHistory();
+            }
+        }
+
+        // UI Utilities
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.textContent = msg;
+            toast.style.borderColor = isError ? 'var(--danger)' : 'var(--success)';
+            toast.style.color = isError ? 'var(--danger)' : 'var(--success)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function toggleTheme() {
+            // Simple toggle for demo purposes, mainly affects background opacity
+            const body = document.body;
+            if (body.style.filter === "invert(1) hue-rotate(180deg)") {
+                body.style.filter = "none";
+            } else {
+                body.style.filter = "invert(1) hue-rotate(180deg)";
+            }
+        }
+    </script>
+</body>
+</html>
